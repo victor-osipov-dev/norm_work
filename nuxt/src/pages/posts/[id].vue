@@ -58,6 +58,7 @@ const comment_area_el = useTemplateRef('comment_panel_el')
 const comment_area_model = ref('')
 const estimation = ref(0)
 const localePath = useLocalePath()
+console.log(post_store.posts);
 
 
 
@@ -95,14 +96,24 @@ function closeCommentArea() {
 
 }
 
-const post = computed<IPost | undefined>(() => post_store.all_posts.find((post: IPost) => post.id == Number(route.params.id)))
 
 
-if (post.value?.id) {
-    console.log('fetchFeedbacks');
+const post = computed<IPost | undefined>(() => post_store.all_posts.find((post: IPost) => post?.id == Number(route.params.id)))
+watchEffect(async () => {
+    if (!post.value) {
+        const response = await post_store.fetchPost(+route.params.id)
+        console.log('response', response);
+        post_store.addPost(response)
+        console.log('response 2', post_store.posts);
+    }
     
-    feedback_store.fetchFeedbacks(post.value.id)
-}
+    if (route.params.id) {
+        console.log('fetchFeedbacks');
+        feedback_store.fetchFeedbacks(+route.params.id)
+    }
+})
+
+
 
 </script>
 

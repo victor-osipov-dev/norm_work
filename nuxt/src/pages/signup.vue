@@ -27,6 +27,7 @@ definePageMeta({
     name: 'signup'
 })
 
+const { $api } = useNuxtApp()
 const xsrf_token = useCookie('XSRF-TOKEN')
 const locale_path = useLocalePath()
 
@@ -39,9 +40,9 @@ const form = ref({
 
 
 async function register() {
-    await $fetch('http://localhost:8000/sanctum/csrf-cookie', { credentials: 'include' })
+    await $api('/sanctum/csrf-cookie', { credentials: 'include' })
 
-    $fetch<unknown, any, any>('http://localhost:8000/user/register', { body: form.value, credentials: 'include', method: 'POST', headers: {'X-XSRF-TOKEN': xsrf_token.value}})
+    $api<unknown, any, any>('/user/register', { body: form.value, credentials: 'include', method: 'POST', headers: {'X-XSRF-TOKEN': xsrf_token.value}})
     .then(() => {
         navigateTo(locale_path({name: 'home'}));
     })

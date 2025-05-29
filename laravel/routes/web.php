@@ -8,8 +8,8 @@ use App\Models\Post;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::get('/', function (Request $request) {
+    return 'test';
 });
 Route::post('/user/register', [UserController::class, 'store']);
 Route::post('/auth/signin', [AuthController::class, 'signin']);
@@ -24,6 +24,7 @@ Route::get('/feedbacks/{post}', [FeedbackController::class, 'get_feedbacks_by_po
 
 Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/user/profile', [UserController::class, 'show']);
+    Route::get('/user/logout', [AuthController::class, 'logout']);
     Route::post('/posts/feedback/{post}', [FeedbackController::class, 'store']);
     Route::get('/user/logout', [AuthController::class, 'logout']);
 });

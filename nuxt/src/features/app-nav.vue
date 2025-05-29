@@ -5,21 +5,25 @@
             <NuxtLinkLocale :to="{name: 'orders'}" class="cursor-pointer">{{ $t('orders') }}</NuxtLinkLocale>
         </div>
 
-        <div @click="navigateTo(localePath({name: 'profile'}))" class="border border-gray-400 rounded-md px-2 py-1 font-[Montserrat] cursor-pointer" v-if="user_store.is_login">
-            {{ user_store.user?.balance ?? 0 }} ₽
-        </div>
         
+
+        <div v-if="user" @click="navigateTo(localePath({name: 'profile'}))" class="border border-gray-400 rounded-md px-2 py-1 font-[Montserrat] cursor-pointer" >
+            {{ user?.balance ?? 0 }} ₽
+        </div>
         <AppButton v-else @click="navigateTo(localePath({name: 'signin'}))" class="cursor-pointer bg-white">{{ $t('signin') }}</AppButton>
     </div>
 </template>
 
 <script setup lang="ts">
-import { useUserStore } from '~/src/entities/user/user_store'
-
+import type { IUser } from '../entities/user/user_types'
 const localePath = useLocalePath()
-const user_store = useUserStore()
+
+const { data: user } = useAPI<IUser>('/user/profile', { key: 'user_data' })
 
 
+useFetch('/api/test', {
+    
+})
 </script>
 
 <style lang="scss" scoped>

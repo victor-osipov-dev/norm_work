@@ -1,49 +1,37 @@
 <template>
     <div class="container mx-auto ">
         <h1 class="mb-4 text-2xl text-theme">Профиль</h1>
-
         <div class="p-2 rounded-md bg-card">
             <div class="flex justify-between items-center">
                 <div class="flex mb-4 items-center gap-4">
-                    <!-- <div>
-                        <img v-if="user_store.is_login" class="rounded-full h-20" :src="user_store.user.avatar" alt="">
+                    <div>
+                        <img v-if="user?.avatar" class="rounded-full h-20" :src="user.avatar" alt="">
                         <Icon v-else class="bg-gray-800" name="streamline:user-circle-single-solid" size="5rem" />
-                    </div> -->
+                    </div>
                     
                     <div>
-                        <p class="text-2xl">{{ user_store.user?.first_name ?? 'Имя' }}</p>
-                        <p class="text-2xl">{{ user_store.user?.last_name ?? 'Фамилия' }}</p>
+                        <p class="text-2xl">{{ user?.first_name ?? 'Имя' }}</p>
+                        <p class="text-2xl">{{ user?.last_name ?? 'Фамилия' }}</p>
                     </div>
                 </div>
                 
-                <AppButton v-if="user_store.is_login" @click="logout" class="bg-red-600 max-h-[2rem] text-white">Выйти</AppButton>
+                <AppButton v-if="user_store.is_login" @click="user_store.logout" class="bg-red-600 max-h-[2rem] text-white">Выйти</AppButton>
             </div>
 
-            <p>Email: {{ user_store.user?.email ?? 'Email' }}</p>
-            {{ user_store.user ?? 'none' }}
+            <p>Email: {{ user?.email ?? 'Email' }}</p>
         </div>
     </div>
-
 </template>
 
 
-<script setup>
+<script setup lang="ts">
 import { useUserStore } from '../entities/user/user_store';
+import type { IUser } from '../entities/user/user_types';
 
 definePageMeta({
     name: 'profile'
 })
-
-const xsrf_token = useCookie('XSRF-TOKEN')
 const user_store = useUserStore()
-// user_store.fetchUser()
 
-
-async function logout() {
-    $fetch('http://localhost:8000/user/logout', {credentials: 'include', headers: {'X-XSRF-TOKEN': xsrf_token.value}})
-    .then(() => {
-        user_store.logout()
-    })
-
-}
+const { data: user } = useAPI<IUser>('/user/profile', { key: 'user_data' })
 </script>

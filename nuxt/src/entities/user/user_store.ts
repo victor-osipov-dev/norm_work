@@ -1,23 +1,22 @@
 import type { IUser } from "./user_types"
 
 export const useUserStore = defineStore('user', () => {
-    const is_login = computed(() => user.value ? true : false)
-    const { data: user } = useFetch<IUser>('http://localhost:8000/user/profile', { 
-        headers: useRequestHeaders(), 
-        server: true, 
-        lazy: false,
-        immediate: true
+    const localePath = useLocalePath()
+    const is_login = computed(() => user.data ? true : false)
+    const user = useNuxtData<null>('user_data')
+    const { $api } = useNuxtApp()
     
-    })
-
+    
     function logout() {
-        user.value = null;
+        console.log(user.data);
+        navigateTo(localePath({name: 'signin'}))
+        clearNuxtData('user_data')
+        $api('/user/logout')
     }
 
     return {
         is_login,
         user,
-        // fetchUser,
         logout
     }
 })
