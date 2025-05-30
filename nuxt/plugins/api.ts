@@ -1,5 +1,6 @@
 export default defineNuxtPlugin((nuxtApp) => {
     const localePath = useLocalePath()
+    const xsrf_token = useCookie('XSRF-TOKEN')
 
     const api = $fetch.create({
         baseURL: "http://localhost:8000",
@@ -9,7 +10,10 @@ export default defineNuxtPlugin((nuxtApp) => {
             }
         },
         credentials: 'include',
-        headers: useRequestHeaders(),
+        headers: {
+            ...useRequestHeaders(),
+            'X-XSRF-TOKEN': xsrf_token.value!
+        },
     });
 
     return {

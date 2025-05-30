@@ -18,7 +18,7 @@
 import type { IUser } from '../entities/user/user_types'
 const localePath = useLocalePath()
 
-const { data: user } = useAPI<IUser>('/user/profile', { key: 'user_data' })
+const { data: user } = useAPI<IUser>('/user/profile', { key: 'user' })
 
 
 useFetch('/api/test', {

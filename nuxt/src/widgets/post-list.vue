@@ -7,14 +7,11 @@
 </template>
 
 <script setup lang="ts">
-import { usePostStore } from '../entities/post/post_store';
 import type { IPost } from '../entities/post/post_types';
 
 const props = defineProps<{
     posts: IPost[]
 }>()
-
-// const post_store = usePostStore()
 </script>
 
 <style scoped>

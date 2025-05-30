@@ -15,7 +15,7 @@
                     </div>
                 </div>
                 
-                <AppButton v-if="user_store.is_login" @click="user_store.logout" class="bg-red-600 max-h-[2rem] text-white">Выйти</AppButton>
+                <AppButton v-if="user" @click="logout" class="bg-red-600 max-h-[2rem] text-white">Выйти</AppButton>
             </div>
 
             <p>Email: {{ user?.email ?? 'Email' }}</p>
@@ -25,13 +25,20 @@
 
 
 <script setup lang="ts">
-import { useUserStore } from '../entities/user/user_store';
 import type { IUser } from '../entities/user/user_types';
 
 definePageMeta({
     name: 'profile'
 })
-const user_store = useUserStore()
 
-const { data: user } = useAPI<IUser>('/user/profile', { key: 'user_data' })
+const { $api } = useNuxtApp()
+const localePath = useLocalePath()
+
+const { data: user } = useAPI<IUser>('/user/profile', { key: 'user' })
+
+function logout() {
+    navigateTo(localePath({name: 'signin'}))
+    clearNuxtData('user')
+    $api('/user/logout')
+}
 </script>

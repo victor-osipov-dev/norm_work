@@ -1,6 +1,6 @@
 <template>
     <div class="container mx-auto mb-4">
-        <PagePost v-if="post" :post="post"></PagePost>
+        <PagePost v-if="post && is_old_post" :post="post"></PagePost>
     </div>
 
     <div class="container mx-auto">
@@ -34,56 +34,49 @@
         
 
         <div class="feedbacks flex flex-col gap-4">
-            <Feedback v-for="feedback in feedback_store.feedbacks" :feedback :key="feedback.user.id"></Feedback>
+            <Feedback v-for="feedback in feedbacks" :feedback :key="feedback.user.id"></Feedback>
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
-import { useFeedbackStore } from '~/src/entities/feedback/feedback_store'
-import { usePostStore } from '~/src/entities/post/post_store'
+import type { IFeedback } from '~/src/entities/feedback/feedback_types'
 import type { IPost } from '~/src/entities/post/post_types'
-import { useUserStore } from '~/src/entities/user/user_store'
+import type { IUser } from '~/src/entities/user/user_types'
 
 definePageMeta({
     name: 'post'
 })
-const xsrf_token = useCookie('XSRF-TOKEN')
+
+const { $api } = useNuxtApp()
 const route = useRoute()
-const user_store = useUserStore()
-const post_store = usePostStore()
-const feedback_store = useFeedbackStore()
 const show_comment_area = ref(false)
-const comment_area_el = useTemplateRef('comment_panel_el')
+const comment_area_el = useTemplateRef<ComponentPublicInstance>('comment_panel_el')
 const comment_area_model = ref('')
 const estimation = ref(0)
 const localePath = useLocalePath()
-console.log(post_store.posts);
+const user = useNuxtData<IUser>('user')
 
 
-
-function sendFeedback() {
+async function sendFeedback() {
     if (post.value?.id && estimation.value !== 0 && comment_area_model.value) {
-        console.log('sendFeedback');
-        
-        $fetch<unknown, any, any>('http://localhost:8000/posts/feedback/' + post.value.id, { body: {
-            'text': comment_area_model.value,
-            'estimation': estimation.value,
-        }, credentials: 'include', method: 'POST', headers: {'X-XSRF-TOKEN': xsrf_token.value}})
-        .then((res) => {
-            closeCommentArea()
-            if (post.value?.id) {
-                feedback_store.fetchFeedbacks(post.value.id)
-            }
+        await $api('/posts/feedback/' + post.value.id, { 
+            body: {
+                'text': comment_area_model.value,
+                'estimation': estimation.value,
+            }, 
+            method: 'POST',
         })
+
+        closeCommentArea()
+        updateFeedbacks()
     }
 }
 
 function openCommentArea() {
-    if (user_store.is_login) {
+    if (user.data.value) {
         show_comment_area.value = true
-        // @ts-ignore
-        nextTick(() => comment_area_el.value.$el.focus())
+        nextTick(() => comment_area_el.value?.$el.focus())
     } else {
         navigateTo(localePath({name: 'signin'}))
     }
@@ -93,28 +86,11 @@ function closeCommentArea() {
     show_comment_area.value = false
     estimation.value = 0
     comment_area_model.value = ''
-
 }
 
-
-
-const post = computed<IPost | undefined>(() => post_store.all_posts.find((post: IPost) => post?.id == Number(route.params.id)))
-watchEffect(async () => {
-    if (!post.value) {
-        const response = await post_store.fetchPost(+route.params.id)
-        console.log('response', response);
-        post_store.addPost(response)
-        console.log('response 2', post_store.posts);
-    }
-    
-    if (route.params.id) {
-        console.log('fetchFeedbacks');
-        feedback_store.fetchFeedbacks(+route.params.id)
-    }
-})
-
-
-
+const is_old_post = computed(() => +route.params.id == post.value?.id)
+const { data: post } = useAsyncData<IPost>('post', () => $api('/posts/' + +route.params.id))
+const { data: feedbacks, refresh: updateFeedbacks } = useAsyncData('feedbacks', () => $fetch<IFeedback[]>('http://localhost:8000/feedbacks/' + +route.params.id))
 </script>
 
 <style scoped>
@@ -123,7 +99,4 @@ watchEffect(async () => {
     grid-template-columns: auto auto;
     width: max-content;
 }
-/* .feedback-panel__float-label {
-    grid
-} */
 </style>

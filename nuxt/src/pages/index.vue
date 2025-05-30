@@ -18,9 +18,6 @@ useHead({
 })
 
 const { data: posts_by_category } = useFetch<PostsByCategory>('http://localhost:8000/posts/by_category', { server: true, key: 'posts_by_category' })
-const posts_by_category2 = useNuxtData('posts_by_category')
-console.log('posts_by_category', posts_by_category2.data.value == posts_by_category.value);
-
 </script>
 
 <style lang="scss" scoped>

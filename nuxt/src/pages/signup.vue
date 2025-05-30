@@ -40,12 +40,9 @@ const form = ref({
 
 
 async function register() {
-    await $api('/sanctum/csrf-cookie', { credentials: 'include' })
-
-    $api<unknown, any, any>('/user/register', { body: form.value, credentials: 'include', method: 'POST', headers: {'X-XSRF-TOKEN': xsrf_token.value}})
-    .then(() => {
-        navigateTo(locale_path({name: 'home'}));
-    })
+    await $api('/user/register', { body: form.value, method: 'POST'})
+    
+    navigateTo(locale_path({name: 'home'}));
 }
 </script>
 
