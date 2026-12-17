@@ -1,1 +1,9 @@
-docker-compose/data/
+.env
+backend/.env
+backend/*.db
+backend/*.db-shm
+backend/*.db-wal
+backend/target/
+nuxt/.nuxt/
+nuxt/.output/
+nuxt/node_modules/

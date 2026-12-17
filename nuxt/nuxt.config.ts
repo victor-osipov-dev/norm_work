@@ -2,22 +2,21 @@ import Aura from '@primeuix/themes/aura';
 
 export default defineNuxtConfig({
     compatibilityDate: '2024-11-01',
+    srcDir: '.',
     devtools: { enabled: true },
     modules: [
-      '@pinia/nuxt',
       '@vueuse/nuxt',
       '@nuxtjs/google-fonts',
       '@nuxtjs/tailwindcss',
       'vuetify-nuxt-module',
       '@nuxtjs/i18n',
       '@primevue/nuxt-module',
-      //   '@nuxtjs/html-validator',
       '@nuxt/icon',
       '@nuxtjs/color-mode'
     ],
     runtimeConfig: {
         public: {
-            'backend_url': 'laravel:8000'
+            apiBase: process.env.NUXT_PUBLIC_API_BASE || 'http://localhost:8000'
         }
     },
     components: [
@@ -72,7 +71,9 @@ export default defineNuxtConfig({
             }
         },
         vuetifyOptions: {
-            /* vuetify options */
+            theme: {
+                defaultTheme: 'light',
+            },
         }
     },
     $development: {

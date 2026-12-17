@@ -1,46 +1,48 @@
 <template>
-    <div class="bg-card container mx-auto p-2 rounded-md flex flex-col items-stretch justify-between gap-4 md:flex-row-reverse md:items-center">
-        <form @submit.prevent="searchPosts" class="flex min-h-10 max-h-12 md:items-stretch md:flex-grow lg:min-w-[25rem] xl:min-w-[30rem] md:mr-4">
-            <AppInput aria-label="Search input" type="search" class="rounded-r-none flex-grow" :placeholder="$t('search')" v-model="search"></AppInput>
-            <AppButton class="rounded-l-none bg-yellow-400">{{ $t('find') }}</AppButton>
-        </form>
+    <section class="container mx-auto px-2">
+        <div class="bg-card border border-line rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <ul class="category-list flex flex-wrap gap-2 order-2 lg:order-1">
+                <li v-for="category in categories" :key="category.key">
+                    <a
+                        :href="`#${category.key}`"
+                        class="inline-flex items-center rounded-full border border-line bg-surface-2 px-4 py-2 text-sm font-medium text-theme transition-colors hover:border-yellow-400 hover:bg-yellow-400/10"
+                    >
+                        {{ $t(category.key) }}
+                    </a>
+                </li>
+            </ul>
 
-
-        <ul class="category-list w-full md:w-max grid bg-gray-200 dark:bg-yellow-500 gap-x-[1px] gap-y-[1px] text-lg md:text-base items-center">
-            <li class="bg-card py-2 px-4 text-center text-sm xs:text-base"><a href="#programming">{{ $t('programming') }}</a></li>
-            <li class="bg-card py-2 px-4 text-center text-sm xs:text-base"><a href="#design">{{ $t('design') }}</a></li>
-            <li class="bg-card py-2 px-4 text-center text-sm xs:text-base"><a href="#video/audio">{{ $t('video/audio') }}</a></li>
-            <li class="bg-card py-2 px-4 text-center text-sm xs:text-base"><a href="#texts">{{ $t('texts') }}</a></li>
-            <li class="bg-card py-2 px-4 text-center text-sm xs:text-base"><a href="#marketing">{{ $t('marketing') }}</a></li>
-            <li class="bg-card py-2 px-4 text-center text-sm xs:text-base"><a href="#seo">{{ $t('seo') }}</a></li>
-        </ul>
-    </div>
+            <form @submit.prevent="searchPosts" class="flex w-full lg:w-auto lg:min-w-[22rem] xl:min-w-[26rem] order-1 lg:order-2 shrink-0">
+                <AppInput
+                    aria-label="Search input"
+                    type="search"
+                    class="rounded-r-none rounded-l-lg flex-grow"
+                    :placeholder="$t('search')"
+                    v-model="search"
+                ></AppInput>
+                <AppButton type="submit" class="rounded-l-none rounded-r-lg">{{ $t('find') }}</AppButton>
+            </form>
+        </div>
+    </section>
 </template>
 
 <script setup lang="ts">
 const search = ref('')
 const localePath = useLocalePath()
-// const router = useRouter()
+
+const categories = [
+    { key: 'programming' },
+    { key: 'design' },
+    { key: 'video/audio' },
+    { key: 'texts' },
+    { key: 'marketing' },
+    { key: 'seo' },
+] as const
 
 function searchPosts() {
-    navigateTo(localePath({name: 'search-posts', query: { query: search.value }}))
+    navigateTo(localePath({ name: 'search-posts', query: { query: search.value } }))
 }
 </script>
 
 <style scoped>
-.category-list {
-    grid-auto-flow: column;
-    grid-auto-columns: auto;
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: repeat(3, 1fr);
-    /* justify-content: start; */
-
-    @screen xs {
-        grid-template-columns: repeat(2, 1fr);
-    }
-    @screen md {
-        
-        grid-template-rows: repeat(2, 1fr);
-    }
-}
 </style>

@@ -1,22 +1,24 @@
 <template>
-    <div class="container mx-auto flex-grow grid place-items-center">
-        <form @submit.prevent="register" class="bg-orange-200 p-8 rounded-md" action="#">
-            <h2 class="text-3xl mb-8 text-center">Регистрация</h2>
+    <div class="container mx-auto px-4 flex-grow grid place-items-center py-6">
+        <form @submit.prevent="register" class="w-full max-w-md bg-card border border-line p-6 sm:p-8 rounded-2xl shadow-sm" action="#">
+            <h2 class="text-3xl font-[Montserrat] font-bold mb-6 text-center text-theme">Регистрация</h2>
 
-            <div class="grid gap-4 mb-8 xs:grid-cols-2">
-                <AppInput v-model="form.first_name" placeholder="Имя"></AppInput>
-                <AppInput v-model="form.last_name" placeholder="Фамилия"></AppInput>
+            <p v-if="error" class="mb-4 text-sm text-red-500">{{ error }}</p>
 
-                <hr class="border-slate-100 xs:hidden">
+            <div class="grid gap-4 mb-6 xs:grid-cols-2">
+                <AppInput v-model="form.first_name" autocomplete="given-name" placeholder="Имя"></AppInput>
+                <AppInput v-model="form.last_name" autocomplete="family-name" placeholder="Фамилия"></AppInput>
 
-                <AppInput v-model="form.email" placeholder="Email"></AppInput>
-                <AppInput v-model="form.password" placeholder="Пароль"></AppInput>
+                <hr class="border-line xs:hidden">
+
+                <AppInput v-model="form.email" type="email" autocomplete="email" placeholder="Email"></AppInput>
+                <AppInput v-model="form.password" type="password" autocomplete="new-password" placeholder="Пароль (мин. 8 символов)"></AppInput>
             </div>
 
-            <div class="flex justify-between">
-                <NuxtLinkLocale class="hover:underline block self-end" :to="{name: 'signin'}">Войти</NuxtLinkLocale>
+            <div class="flex flex-wrap gap-4 justify-between items-center">
+                <NuxtLinkLocale class="text-sm text-muted hover:text-theme transition-colors hover:underline" :to="{ name: 'signin' }">Войти</NuxtLinkLocale>
 
-                <AppButton type="submit" class="bg-white">Регистрация</AppButton>
+                <AppButton type="submit" :disabled="pending">{{ pending ? 'Регистрация...' : 'Зарегистрироваться' }}</AppButton>
             </div>
         </form>
     </div>
@@ -28,21 +30,29 @@ definePageMeta({
 })
 
 const { $api } = useNuxtApp()
-const xsrf_token = useCookie('XSRF-TOKEN')
 const locale_path = useLocalePath()
 
 const form = ref({
-    'first_name': 'Vi',
-    'last_name': 'Os',
-    'email': 'vios@gmail.com',
-    'password': '1234',
+    first_name: '',
+    last_name: '',
+    email: '',
+    password: '',
 })
-
+const error = ref('')
+const pending = ref(false)
 
 async function register() {
-    await $api('/user/register', { body: form.value, method: 'POST'})
-    
-    navigateTo(locale_path({name: 'home'}));
+    error.value = ''
+    pending.value = true
+    try {
+        await $api('/user/register', { body: form.value, method: 'POST' })
+        clearNuxtData('user')
+        await navigateTo(locale_path({name: 'profile'}))
+    } catch (e: any) {
+        error.value = e?.data?.message ?? 'Не удалось зарегистрироваться'
+    } finally {
+        pending.value = false
+    }
 }
 </script>
 

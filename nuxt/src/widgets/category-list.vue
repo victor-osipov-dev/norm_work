@@ -1,30 +1,27 @@
 <template>
-    <div :id="post_type" class="container mx-auto p-2">
-        <div class="flex justify-between items-center mb-4">
-            <h2 class="text-2xl text-gray-900 dark:text-yellow-400">
-                <NuxtLinkLocale alt="posts page" :to="{ name: 'posts', params: { type: post_type } }">{{ $t(post_type) }}</NuxtLinkLocale>
+    <div :id="post_type" class="container mx-auto px-2">
+        <div class="flex justify-between items-center mb-4 mt-1">
+            <h2 class="text-2xl font-[Montserrat] font-bold text-theme">
+                <NuxtLinkLocale :to="{ name: 'posts', params: { type: post_type } }">{{ $t(post_type) }}</NuxtLinkLocale>
             </h2>
 
-            <NuxtLinkLocale :to="{ name: 'posts', params: { type: post_type } }">
-                <div alt="posts page" class="h-10 w-10 cursor-pointer arrow-link bg-gray-900 dark:bg-yellow-400"></div>
+            <NuxtLinkLocale
+                :to="{ name: 'posts', params: { type: post_type } }"
+                aria-label="Все объявления"
+                class="group inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface-2 text-theme transition-colors hover:border-yellow-400 hover:bg-yellow-400 hover:text-gray-900"
+            >
+                <span class="arrow-link"></span>
             </NuxtLinkLocale>
-            <!-- <div class="arrow"></div> -->
         </div>
-        <CategoryPostList :posts></CategoryPostList>
+        <CategoryPostList :posts="posts"></CategoryPostList>
     </div>
 </template>
 
 <script lang="ts" setup>
-import { ClientOnly } from '#components';
 import type { IPost } from '../entities/post/post_types';
 import type { Categories } from '../shared/types';
-import { useDark, useToggle } from '@vueuse/core'
 
-const isDark = useDark()
-
-const colorMode = useColorMode()
-
-const props = defineProps<{
+defineProps<{
     post_type: Categories,
     posts: IPost[] | null
 }>()
@@ -32,6 +29,10 @@ const props = defineProps<{
 
 <style lang="scss" scoped>
 .arrow-link {
+    display: block;
+    width: 1.15rem;
+    height: 1.15rem;
+    background-color: currentColor;
     mask-image: url('~/src/shared/img/arrow-right.png');
     mask-position: center;
     mask-size: contain;

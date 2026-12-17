@@ -1,7 +1,7 @@
 export interface IUser {
     id: number,
     first_name: string,
-    email: string,
+    email?: string,
     last_name: string,
     avatar?: string,
     rating?: number,

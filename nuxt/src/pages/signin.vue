@@ -1,30 +1,30 @@
 <template>
-    <div class=" flex-grow grid place-items-center">
-        <form class="bg-orange-200 p-8 rounded-md" action="#">
-            <h2 class="text-3xl mb-8 text-center">Войти</h2>
+    <div class="flex-grow grid place-items-center px-4 py-6">
+        <form @submit.prevent="signin" class="w-full max-w-md bg-card border border-line p-6 sm:p-8 rounded-2xl shadow-sm" action="#">
+            <h2 class="text-3xl font-[Montserrat] font-bold mb-6 text-center text-theme">Войти</h2>
+
+            <p v-if="error" class="mb-4 text-sm text-red-500">{{ error }}</p>
 
             <div class="flex gap-4 flex-col xs:flex-row mb-4">
-                <AppInput v-model="form.email" placeholder="Email"></AppInput>
-                <AppInput v-model="form.password" placeholder="Пароль"></AppInput>
+                <AppInput v-model="form.email" type="email" autocomplete="email" placeholder="Email" class="flex-grow"></AppInput>
+                <AppInput v-model="form.password" type="password" autocomplete="current-password" placeholder="Пароль" class="flex-grow"></AppInput>
             </div>
 
-            <NuxtLinkLocale class="hover:underline block mb-8 w-max" :to="{name: 'signup'}">Регистрация</NuxtLinkLocale>
+            <NuxtLinkLocale class="text-sm text-muted hover:text-theme transition-colors hover:underline block mb-6 w-max" :to="{ name: 'signup' }">Регистрация</NuxtLinkLocale>
 
-            <div class="flex flex-col-reverse xs:flex-row gap-4 justify-between">
-                <div class="flex gap-4">
-                    <a class="bg-white px-4 rounded-md flex-grow xs:flex-grow-0 flex justify-center"
-                        href="http://localhost:8000/auth/redirect/google"><img class="h-10"
+            <div class="flex flex-col-reverse xs:flex-row gap-4 justify-between xs:items-center">
+                <div class="flex gap-3">
+                    <a class="bg-white border border-line px-4 py-1.5 rounded-lg flex-grow xs:flex-grow-0 flex justify-center transition-colors hover:bg-gray-100"
+                        :href="`${apiBase}/auth/google/redirect`" aria-label="Войти через Google"><img class="h-8"
                             src="@/shared/img/google.webp" alt="google account"></a>
 
-                    <a class="bg-white px-4 rounded-md flex-grow xs:flex-grow-0 flex justify-center"
-                        href="http://localhost:8000/auth/redirect/yandex"><img class="h-10"
+                    <a class="bg-white border border-line px-4 py-1.5 rounded-lg flex-grow xs:flex-grow-0 flex justify-center transition-colors hover:bg-gray-100"
+                        :href="`${apiBase}/auth/yandex/redirect`" aria-label="Войти через Яндекс"><img class="h-8"
                             src="@/shared/img/yandex.png" alt="yandex account"></a>
                 </div>
 
-                <AppButton @click="signin" class="bg-white">Войти</AppButton>
+                <AppButton type="submit" :disabled="pending">{{ pending ? 'Вход...' : 'Войти' }}</AppButton>
             </div>
-
-
         </form>
     </div>
 </template>
@@ -35,22 +35,37 @@ definePageMeta({
 })
 
 const { $api } = useNuxtApp()
-const token = useLocalStorage('token', null)
+const route = useRoute()
 const locale_path = useLocalePath()
-const xsrf_token = useCookie('XSRF-TOKEN')
-const form = ref({
-    email: 'vios@gmail.com',
-    password: '1234',
-})
+const config = useRuntimeConfig()
+const apiBase = config.public.apiBase
 
+const form = ref({
+    email: '',
+    password: '',
+})
+const error = ref('')
+const pending = ref(false)
+
+if (typeof route.query.oauth_error === 'string') {
+    error.value = route.query.oauth_error
+}
 
 async function signin() {
-    await $api('/sanctum/csrf-cookie', { credentials: 'include' })
-
-    $api<unknown, any, any>('/auth/signin', { body: form.value, credentials: 'include', method: 'POST', headers: {'X-XSRF-TOKEN': xsrf_token.value}})
-    .then((res) => {
-        navigateTo(locale_path({name: 'profile'}));
-    })
+    error.value = ''
+    pending.value = true
+    try {
+        await $api('/auth/signin', {
+            body: form.value,
+            method: 'POST',
+        })
+        clearNuxtData('user')
+        await navigateTo(locale_path({name: 'profile'}))
+    } catch (e: any) {
+        error.value = e?.data?.message ?? 'Не удалось войти'
+    } finally {
+        pending.value = false
+    }
 }
 </script>
 

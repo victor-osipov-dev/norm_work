@@ -1,16 +1,22 @@
 <template>
     <div class="app-nav flex items-center gap-4 justify-between">
-        <div class="flex gap-2">
-            <NuxtLinkLocale :to="{name: 'home'}" class="cursor-pointer">{{ $t('posts') }}</NuxtLinkLocale>
-            <NuxtLinkLocale :to="{name: 'orders'}" class="cursor-pointer">{{ $t('orders') }}</NuxtLinkLocale>
+        <div class="flex items-center gap-4 sm:gap-6">
+            <NuxtLinkLocale :to="{ name: 'home' }" class="cursor-pointer text-sm font-medium text-gray-200 transition-colors hover:text-yellow-400">
+                {{ $t('posts') }}
+            </NuxtLinkLocale>
+            <NuxtLinkLocale :to="{ name: 'orders' }" class="cursor-pointer text-sm font-medium text-gray-200 transition-colors hover:text-yellow-400">
+                {{ $t('orders') }}
+            </NuxtLinkLocale>
         </div>
 
-        
-
-        <div v-if="user" @click="navigateTo(localePath({name: 'profile'}))" class="border border-gray-400 rounded-md px-2 py-1 font-[Montserrat] cursor-pointer" >
+        <div
+            v-if="user"
+            @click="navigateTo(localePath({ name: 'profile' }))"
+            class="border border-white/20 rounded-lg px-3 py-1.5 text-sm font-[Montserrat] cursor-pointer transition-colors hover:border-yellow-400 hover:text-yellow-400"
+        >
             {{ user?.balance ?? 0 }} ₽
         </div>
-        <AppButton v-else @click="navigateTo(localePath({name: 'signin'}))" class="cursor-pointer bg-white">{{ $t('signin') }}</AppButton>
+        <AppButton v-else variant="light" @click="navigateTo(localePath({ name: 'signin' }))">{{ $t('signin') }}</AppButton>
     </div>
 </template>
 
@@ -19,13 +25,7 @@ import type { IUser } from '../entities/user/user_types'
 const localePath = useLocalePath()
 
 const { data: user } = useAPI<IUser>('/user/profile', { key: 'user' })
-
-
-useFetch('/api/test', {
-    
-})
 </script>
 
 <style lang="scss" scoped>
-
 </style>

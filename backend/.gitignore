@@ -1,0 +1,5 @@
+/.env
+/target
+/storage/app/database.sqlite
+/storage/app/database.sqlite-shm
+/storage/app/database.sqlite-wal

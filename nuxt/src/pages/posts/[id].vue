@@ -1,37 +1,55 @@
 <template>
-    <div class="container mx-auto mb-4">
-        <PagePost v-if="post && is_old_post" :post="post"></PagePost>
+    <div class="container mx-auto px-2 mb-4">
+        <PagePost v-if="post && post.id === postId" :post="post"></PagePost>
     </div>
 
-    <div class="container mx-auto">
-        <div class="feedback-panel mb-8">
-            <div class="flex gap-2 items-center">
-                <h2 class="text-theme mb-2 text-2xl">Отзывы</h2>
-                <Icon @click="openCommentArea" class="bg-yellow-400 cursor-pointer mb-1" size="1.2rem" name="streamline:add-square-solid"/>
+    <div class="container mx-auto px-2">
+        <div class="feedback-panel mb-8 bg-card border border-line rounded-2xl p-4 sm:p-6">
+            <div class="flex gap-2 items-center justify-between mb-3">
+                <h2 class="text-theme text-2xl font-[Montserrat] font-bold">Отзывы</h2>
+                <button
+                    type="button"
+                    @click="openCommentArea"
+                    aria-label="Добавить отзыв"
+                    class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-yellow-400 text-gray-900 transition-colors hover:bg-yellow-300 cursor-pointer"
+                >
+                    <Icon size="1.2rem" name="streamline:add-square-solid" />
+                </button>
             </div>
 
-            <template v-if="show_comment_area"> 
-                <Icon  @click="closeCommentArea" class="bg-red-600 cursor-pointer mb-1 self-center justify-self-end" size="1.2rem" name="streamline:delete-1-solid"/>
+            <p v-if="error" class="mb-3 text-sm text-red-500">{{ error }}</p>
 
-                <FloatLabel class="mb-2 col-span-2" variant="in">
-                    <Textarea ref="comment_panel_el" v-model="comment_area_model" autoResize rows="2" cols="45"/>
-                    <label for="in_label">Текст комментария</label>
-                </FloatLabel>
+            <template v-if="show_comment_area">
+                <div class="flex flex-col gap-3 mb-6 rounded-xl bg-surface-2 p-4">
+                    <button
+                        type="button"
+                        @click="closeCommentArea"
+                        aria-label="Закрыть форму отзыва"
+                        class="self-end inline-flex h-8 w-8 items-center justify-center rounded-full bg-red-500 text-white transition-colors hover:bg-red-400 cursor-pointer"
+                    >
+                        <Icon size="1rem" name="streamline:delete-1-solid" />
+                    </button>
 
-                <Rating v-model="estimation">
-                    <template #onicon>
-                        <Icon class="bg-yellow-400" name="streamline:star-1-solid"/>
-                    </template>
-                    <template #officon>
-                        <Icon class="text-gray-600" name="streamline:star-1"/>
-                    </template>
-                </Rating>
+                    <FloatLabel variant="in">
+                        <Textarea ref="comment_panel_el" v-model="comment_area_model" autoResize rows="3" class="w-full" />
+                        <label for="in_label">Текст комментария</label>
+                    </FloatLabel>
 
-                <AppButton @click="sendFeedback">Отправить</AppButton>
+                    <div class="flex flex-wrap gap-4 items-center justify-between">
+                        <Rating v-model="estimation">
+                            <template #onicon>
+                                <Icon class="text-yellow-400" name="streamline:star-1-solid"/>
+                            </template>
+                            <template #officon>
+                                <Icon class="text-gray-400" name="streamline:star-1"/>
+                            </template>
+                        </Rating>
+
+                        <AppButton :disabled="sending" @click="sendFeedback">{{ sending ? 'Отправка...' : 'Отправить' }}</AppButton>
+                    </div>
+                </div>
             </template>
-            
         </div>
-        
 
         <div class="feedbacks flex flex-col gap-4">
             <Feedback v-for="feedback in feedbacks" :feedback :key="feedback.user.id"></Feedback>
@@ -55,28 +73,53 @@ const comment_area_el = useTemplateRef<ComponentPublicInstance>('comment_panel_e
 const comment_area_model = ref('')
 const estimation = ref(0)
 const localePath = useLocalePath()
-const user = useNuxtData<IUser>('user')
+const error = ref('')
+const sending = ref(false)
 
+const { data: user } = useAPI<IUser>('/user/profile', { key: 'user' })
+
+const postId = computed(() => Number(route.params.id))
+
+const { data: post, refresh: refreshPost } = useAsyncData<IPost>(
+    'post',
+    () => $api<IPost>(`/posts/${postId.value}`),
+    { watch: [postId] },
+)
+const { data: feedbacks, refresh: updateFeedbacks } = useAsyncData<IFeedback[]>(
+    'feedbacks',
+    () => $api<IFeedback[]>(`/feedbacks/${postId.value}`),
+    { watch: [postId] },
+)
 
 async function sendFeedback() {
-    if (post.value?.id && estimation.value !== 0 && comment_area_model.value) {
-        await $api('/posts/feedback/' + post.value.id, { 
+    if (!post.value?.id || estimation.value === 0 || !comment_area_model.value.trim()) {
+        error.value = 'Введите текст отзыва и поставьте оценку'
+        return
+    }
+    error.value = ''
+    sending.value = true
+    try {
+        await $api('/posts/feedback/' + post.value.id, {
             body: {
                 'text': comment_area_model.value,
                 'estimation': estimation.value,
-            }, 
+            },
             method: 'POST',
         })
 
         closeCommentArea()
-        updateFeedbacks()
+        await Promise.all([updateFeedbacks(), refreshPost()])
+    } catch (e: any) {
+        error.value = e?.data?.message ?? 'Не удалось отправить отзыв'
+    } finally {
+        sending.value = false
     }
 }
 
 function openCommentArea() {
-    if (user.data.value) {
+    if (user.value) {
         show_comment_area.value = true
-        nextTick(() => comment_area_el.value?.$el.focus())
+        nextTick(() => comment_area_el.value?.$el?.focus())
     } else {
         navigateTo(localePath({name: 'signin'}))
     }
@@ -87,16 +130,7 @@ function closeCommentArea() {
     estimation.value = 0
     comment_area_model.value = ''
 }
-
-const is_old_post = computed(() => +route.params.id == post.value?.id)
-const { data: post } = useAsyncData<IPost>('post', () => $api('/posts/' + +route.params.id))
-const { data: feedbacks, refresh: updateFeedbacks } = useAsyncData('feedbacks', () => $fetch<IFeedback[]>('http://localhost:8000/feedbacks/' + +route.params.id))
 </script>
 
 <style scoped>
-.feedback-panel {
-    display: grid;
-    grid-template-columns: auto auto;
-    width: max-content;
-}
 </style>

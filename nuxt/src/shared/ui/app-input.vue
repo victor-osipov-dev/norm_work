@@ -1,11 +1,20 @@
 <template>
-    <input type='text' v-model="model" class="app-input text-black bg-slate-50 rounded-md px-2 py-1 focus:outline outline-2 outline-offset-0 outline-yellow-400 border-none min-h-10">
+    <input
+        :type="type"
+        v-model="model"
+        class="app-input rounded-md px-3 py-2 text-sm min-h-11"
+    >
 </template>
 
-<script setup>
-const model = defineModel()
+<script setup lang="ts">
+const model = defineModel<string>()
+
+withDefaults(defineProps<{
+    type?: string
+}>(), {
+    type: 'text',
+})
 </script>
 
 <style lang="scss" scoped>
-
 </style>

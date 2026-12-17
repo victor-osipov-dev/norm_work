@@ -9,6 +9,7 @@ export interface IPost {
     min_price: number,
     max_price: number,
     user: IUser,
-    rating: number,
+    rating: number | null,
     feedbacks_number: number,
+    is_favorite?: boolean,
 }

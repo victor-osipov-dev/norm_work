@@ -1,0 +1,6 @@
+[http]
+timeout = 60
+multiplexing = false
+
+[net]
+retry = 10

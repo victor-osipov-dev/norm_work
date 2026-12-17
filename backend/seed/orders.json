@@ -1,0 +1,34 @@
+[
+    {
+        "title": "Доработка проекта на Vue JS",
+        "description": "Нужно доработать проект на Vue JS 3 для mini-app в Telegram. Нужна интеграция с API Telegram, использование хранилища, работа с vue js, дизайн под мобильные устройства.\n\nОплата обсуждается, срок выполнения 3-5 дней.",
+        "category": "programming",
+        "min_price": 2000,
+        "max_price": 9000,
+        "number_feedbacks": 2
+    },
+    {
+        "title": "Верстка на Vue",
+        "description": "Нужна верстка на Vue для сайта из проекта (интернет-магазин) с интеграцией к API. Адаптивный дизайн, кроссбраузерность, аккуратный код.",
+        "category": "programming",
+        "min_price": 30000,
+        "max_price": 180000,
+        "number_feedbacks": 10
+    },
+    {
+        "title": "Fullstack разработка Telegram Mini Apps",
+        "description": "Ищем fullstack разработчика для создания telegram mini apps на постоянной основе.\nСтек: JavaScript, Node.js, Vue.js, HTML, CSS, PostgreSQL/MySQL, Redis.\nОбязанности: оценка задач, написание кода, тестирование, поддержка проектов.",
+        "category": "programming",
+        "min_price": 60000,
+        "max_price": 200000,
+        "number_feedbacks": 7
+    },
+    {
+        "title": "Дизайн лендинга для онлайн-курса",
+        "description": "Требуется современный дизайн лендинга в Figma для запуска онлайн-курса. Нужны адаптивные версии для мобильных и десктопа, прототип и финальные макеты.",
+        "category": "design",
+        "min_price": 5000,
+        "max_price": 20000,
+        "number_feedbacks": 3
+    }
+]
