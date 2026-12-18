@@ -2,7 +2,7 @@ use laravel::auth::Authenticate;
 use laravel::prelude::*;
 use serde_json::{Value, json};
 
-use crate::http::handlers::{auth, favorites, feedbacks, orders, posts, social, users};
+use crate::http::handlers::{auth, favorites, feedbacks, messages, orders, posts, social, users};
 
 async fn health() -> Json<Value> {
     Json(json!({ "status": "ok" }))
@@ -22,6 +22,7 @@ pub fn routes(route: &mut Router) {
     route.get("/posts/{post}", posts::show);
     route.get("/feedbacks/{post}", feedbacks::index);
     route.get("/orders", orders::index);
+    route.post("/messages", messages::store);
 
     route.middleware(Authenticate).group(|route| {
         route.get("/user/profile", users::show);

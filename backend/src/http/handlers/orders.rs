@@ -4,7 +4,7 @@ use laravel::prelude::*;
 use serde::Serialize;
 use serde_json::{Value, json};
 
-use crate::http::handlers::posts::CATEGORIES;
+use crate::http::handlers::posts::parse_category_filter;
 use crate::models::{User, UserPublic};
 
 #[laravel::query]
@@ -63,15 +63,7 @@ pub async fn index(
         laravel::abort!(422, "Поисковый запрос слишком длинный");
     }
 
-    let category = filters
-        .category
-        .map(|value| value.trim().to_string())
-        .filter(|value| !value.is_empty());
-    if let Some(ref value) = category {
-        if !CATEGORIES.contains(&value.as_str()) {
-            laravel::abort!(422, "Недопустимая категория");
-        }
-    }
+    let category_filter = parse_category_filter(filters.category)?;
 
     let page = filters.page.max(1);
     let per_page = filters.per_page.clamp(1, 100);
@@ -85,7 +77,7 @@ pub async fn index(
         SELECT COUNT(*)
         FROM orders o
         WHERE ({query} = '' OR LOWER(o.title) LIKE {like} OR LOWER(o.description) LIKE {like})
-          AND ({category} IS NULL OR o.category = {category})
+          AND instr(',' || {category_filter} || ',', ',' || o.category || ',') > 0
           AND ({min_price} IS NULL OR o.max_price >= {min_price})
           AND ({max_price} IS NULL OR o.min_price <= {max_price})
         "#
@@ -127,7 +119,7 @@ pub async fn index(
         FROM orders o
         JOIN users u ON u.id = o.user_id
         WHERE ({query} = '' OR LOWER(o.title) LIKE {like} OR LOWER(o.description) LIKE {like})
-          AND ({category} IS NULL OR o.category = {category})
+          AND instr(',' || {category_filter} || ',', ',' || o.category || ',') > 0
           AND ({min_price} IS NULL OR o.max_price >= {min_price})
           AND ({max_price} IS NULL OR o.min_price <= {max_price})
         ORDER BY o.id

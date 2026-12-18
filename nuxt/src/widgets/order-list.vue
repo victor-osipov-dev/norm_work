@@ -3,19 +3,24 @@
         <div class="order-list grid gap-4 mb-6">
             <AppOrder
                 v-for="order in orders"
-                :order
                 :key="order.id"
-                @toggle:is_favorite="emit('toggle-favorite', order)"></AppOrder>
+                :order="order"
+                @toggle:is_favorite="emit('toggle-favorite', order)"
+            />
         </div>
 
         <p v-if="!orders.length" class="text-center text-muted">Заказы не найдены</p>
 
-        <v-pagination v-if="pages > 1" v-model="currentPage" :length="pages"></v-pagination>
+        <AppPagination
+            v-if="pages > 1"
+            v-model="currentPage"
+            :length="pages"
+        />
     </div>
 </template>
 
 <script setup lang="ts">
-import type { IOrder } from "../entities/order/order_types";
+import type { IOrder } from '../entities/order/order_types'
 
 const props = defineProps<{
     orders: IOrder[]
@@ -36,7 +41,11 @@ const currentPage = computed({
 
 <style scoped>
 .order-list {
-    @screen xl {
+    display: grid;
+}
+
+@media (min-width: 1280px) {
+    .order-list {
         grid-template-columns: max-content 800px auto;
     }
 }

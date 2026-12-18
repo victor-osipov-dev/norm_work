@@ -26,7 +26,7 @@
                 </p>
 
                 <div v-if="post.feedbacks_number" class="flex items-center gap-1 text-sm text-gray-300">
-                    <Icon class="text-yellow-400" name="streamline:star-1-solid" size="1em" />
+                    <AppIcon class="text-yellow-400" name="streamline:star-1-solid" size="1em" />
                     <span class="font-medium text-white">{{ post.rating }}</span>
                     <span>({{ post.feedbacks_number }})</span>
                 </div>
@@ -46,8 +46,8 @@
 </template>
 
 <script setup lang="ts">
-import { format } from '~/src/shared/utils/text';
-import type { IPost } from './post_types';
+import { format } from '~/src/shared/utils/text'
+import type { IPost } from './post_types'
 
 const props = defineProps<{
     post: IPost
@@ -71,7 +71,7 @@ onMounted(() => {
 })
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 .app-post {
     display: grid;
     grid-row: span 4;

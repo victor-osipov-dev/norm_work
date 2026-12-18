@@ -10,23 +10,36 @@
         </section>
     </div>
 
-    <CategorySearch></CategorySearch>
-    <CategoryList v-for="(posts, category) in posts_by_category" :key="category" :posts="posts" :post_type="category"></CategoryList>
+    <CategorySearch />
+    <CategoryList v-for="(posts, category) in postsByCategory" :key="category" :posts="posts" :post_type="category" />
 </template>
 
 <script lang="ts" setup>
-import type { PostsByCategory } from '../shared/types';
+import type { PostsByCategory } from '../shared/types'
 
 definePageMeta({
-    name: 'home'
-})
-useHead({
-    title: 'Главная',
+    name: 'home',
 })
 
-const { data: posts_by_category } = useAPI<PostsByCategory>('/posts/by_category', { key: 'posts_by_category' })
+const description = 'Найдите исполнителя для задачи или разместите собственное объявление — быстро и без лишних сложностей.'
+const { canonical, siteUrl } = usePageSeo({
+    title: 'Простая фриланс биржа',
+    description,
+})
+
+useJsonLd({
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'NormWork',
+    url: canonical.value,
+    description,
+    inLanguage: 'ru-RU',
+    potentialAction: {
+        '@type': 'SearchAction',
+        target: `${siteUrl}/posts/search?query={search_term_string}`,
+        'query-input': 'required name=search_term_string',
+    },
+})
+
+const { data: postsByCategory } = useAPI<PostsByCategory>('/posts/by_category', { key: 'posts_by_category' })
 </script>
-
-<style lang="scss" scoped>
-
-</style>

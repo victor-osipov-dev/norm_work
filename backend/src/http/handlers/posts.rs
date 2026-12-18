@@ -187,6 +187,32 @@ pub async fn by_category(auth: Auth<User>) -> laravel::Result<Json<BTreeMap<Stri
     Ok(Json(result))
 }
 
+pub fn parse_category_filter(value: Option<String>) -> laravel::Result<String> {
+    let Some(raw) = value else {
+        return Ok(CATEGORIES.join(","));
+    };
+
+    let mut selected: Vec<&str> = Vec::new();
+    for part in raw.split(',') {
+        let part = part.trim();
+        if part.is_empty() {
+            continue;
+        }
+        if !CATEGORIES.contains(&part) {
+            laravel::abort!(422, "Недопустимая категория");
+        }
+        if !selected.contains(&part) {
+            selected.push(part);
+        }
+    }
+
+    if selected.is_empty() {
+        Ok(CATEGORIES.join(","))
+    } else {
+        Ok(selected.join(","))
+    }
+}
+
 #[laravel::query]
 pub struct PostFilters {
     pub query: Option<String>,
@@ -209,15 +235,7 @@ pub async fn search(
         laravel::abort!(422, "Поисковый запрос слишком длинный");
     }
 
-    let category = filters
-        .category
-        .map(|value| value.trim().to_string())
-        .filter(|value| !value.is_empty());
-    if let Some(ref value) = category {
-        if !CATEGORIES.contains(&value.as_str()) {
-            laravel::abort!(422, "Недопустимая категория");
-        }
-    }
+    let category_filter = parse_category_filter(filters.category)?;
 
     let page = filters.page.max(1);
     let per_page = filters.per_page.clamp(1, 100);
@@ -259,7 +277,7 @@ pub async fn search(
         FROM posts p
         JOIN users u ON u.id = p.user_id
         WHERE ({query} = '' OR LOWER(p.title) LIKE {like} OR LOWER(p.description) LIKE {like})
-          AND ({category} IS NULL OR p.type = {category})
+          AND instr(',' || {category_filter} || ',', ',' || p.type || ',') > 0
           AND ({min_price} IS NULL OR p.max_price >= {min_price})
           AND ({max_price} IS NULL OR p.min_price <= {max_price})
         ORDER BY p.id

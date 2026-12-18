@@ -19,7 +19,7 @@ pub async fn callback(
     let profile = match social::user(provider).await {
         Ok(profile) => profile,
         Err(social::Error::Denied) => {
-            return Ok(error_redirect(&frontend, "OAuth cancelled"));
+            return Ok(error_redirect(&frontend, "Авторизация отменена"));
         }
         Err(error) => return Err(error.into()),
     };
@@ -33,7 +33,7 @@ pub async fn callback(
         user
     } else {
         let Some(email) = profile.verified_email().map(str::to_lowercase) else {
-            return Ok(error_redirect(&frontend, "Email not verified"));
+            return Ok(error_redirect(&frontend, "Email не подтверждён"));
         };
 
         if let Some(mut user) = User::first_where(User::email.eq(&email)).await? {

@@ -1,4 +1,19 @@
-export const subcategories = [
+export interface CategoryNode {
+    key: string
+    label: string
+    children?: CategoryNode[]
+}
+
+export const categories = [
+    { key: 'programming' },
+    { key: 'design' },
+    { key: 'video/audio' },
+    { key: 'texts' },
+    { key: 'marketing' },
+    { key: 'seo' },
+] as const
+
+export const subcategories: CategoryNode[] = [
     {
         key: 'programming',
         label: 'Программирование',

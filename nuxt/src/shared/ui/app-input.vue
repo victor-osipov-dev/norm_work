@@ -1,7 +1,7 @@
 <template>
     <input
-        :type="type"
         v-model="model"
+        :type="type"
         class="app-input rounded-md px-3 py-2 text-sm min-h-11"
     >
 </template>
@@ -15,6 +15,3 @@ withDefaults(defineProps<{
     type: 'text',
 })
 </script>
-
-<style lang="scss" scoped>
-</style>

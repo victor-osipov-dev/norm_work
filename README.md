@@ -5,7 +5,7 @@
 ## Стек
 
 - **Backend:** [Laravel Rust](https://laravel.com/rust) 0.4 (Axum/Tokio), SQLite, сессии в БД, CSRF-защита, встроенный social login (Google) + кастомный драйвер Yandex.
-- **Frontend:** Nuxt 4.7 / Vue 3.5 / TypeScript, PrimeVue, Vuetify, Tailwind CSS, `@nuxtjs/i18n`.
+- **Frontend:** Nuxt 4.7 / Vue 3.5 / TypeScript, Tailwind CSS, `@nuxtjs/i18n`, собственные UI-компоненты без тяжёлых библиотек.
 
 Docker в проекте не используется.
 
@@ -48,7 +48,9 @@ npm run dev
 
 - Фронтенд: `http://localhost:3000`.
 - Адрес API задаётся через `NUXT_PUBLIC_API_BASE` (по умолчанию `http://localhost:8000`).
+- Публичный адрес сайта для canonical/Open Graph/sitemap задаётся через `NUXT_PUBLIC_SITE_URL` (по умолчанию `http://localhost:3000`).
 - Сессия хранится в HttpOnly cookie, для изменяющих запросов фронтенд автоматически отправляет `X-XSRF-TOKEN` из cookie `XSRF-TOKEN` (CSRF-защита Laravel Rust).
+- SEO: мета-теги, Open Graph, canonical, JSON-LD, `robots.txt` и `sitemap.xml` (`/sitemap.xml`).
 
 ## Основные эндпоинты API
 
@@ -70,6 +72,9 @@ npm run dev
 | POST | `/posts/feedback/{post}` | Добавить отзыв (auth) |
 | GET | `/orders?query=&min_price=&max_price=&category=&page=&per_page=` | Заказы с фильтрацией и пагинацией |
 | POST | `/orders/{id}/favorite` | Избранный заказ (auth) |
+| POST | `/messages` | Сообщение в поддержку или связь по заказу/объявлению |
+
+Параметр `category` в `/posts/search` и `/orders` поддерживает несколько категорий через запятую: например, `category=programming,design`.
 
 ## Безопасность
 

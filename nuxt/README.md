@@ -1,75 +1,30 @@
-# Nuxt Minimal Starter
+# NormWork Frontend
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+Nuxt 4 / Vue 3 / TypeScript клиент для фриланс-биржи NormWork.
 
-## Setup
-
-Make sure to install dependencies:
+## Запуск
 
 ```bash
-# npm
 npm install
-
-# pnpm
-pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
-```
-
-## Development Server
-
-Start the development server on `http://localhost:3000`:
-
-```bash
-# npm
 npm run dev
-
-# pnpm
-pnpm dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
 ```
 
-## Production
+Приложение доступно на `http://localhost:3000`.
 
-Build the application for production:
+## Переменные окружения
+
+- `NUXT_PUBLIC_API_BASE` — адрес backend API (по умолчанию `http://localhost:8000`).
+- `NUXT_PUBLIC_SITE_URL` — публичный адрес сайта для canonical, Open Graph и sitemap (по умолчанию `http://localhost:3000`).
+
+## Сборка
 
 ```bash
-# npm
 npm run build
-
-# pnpm
-pnpm build
-
-# yarn
-yarn build
-
-# bun
-bun run build
-```
-
-Locally preview production build:
-
-```bash
-# npm
 npm run preview
-
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
 ```
 
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+## SEO
+
+- Мета-теги, Open Graph и canonical настроены через `usePageSeo` и i18n.
+- JSON-LD разметка добавлена для главной, категорий и страниц объявлений.
+- `robots.txt` и `sitemap.xml` генерируются серверными маршрутами Nitro.

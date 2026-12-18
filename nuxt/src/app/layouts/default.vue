@@ -1,21 +1,11 @@
 <template>
-    <div  class="flex flex-col gap-6 min-h-dvh">
-        <AppHeader></AppHeader>
+    <div class="flex flex-col gap-6 min-h-dvh">
+        <AppHeader />
 
-        <slot>
+        <main class="contents">
+            <slot />
+        </main>
 
-        </slot>
-
-        <AppFooter></AppFooter>
+        <AppFooter />
     </div>
 </template>
-
-<script lang="ts" setup>
-// const i18nHead = useLocaleHead()
-
-// useHead(() => ({
-//   htmlAttrs: {
-//     lang: i18nHead.value.htmlAttrs!.lang
-//   },
-// }))
-</script>

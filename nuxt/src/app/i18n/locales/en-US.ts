@@ -1,8 +1,3 @@
-import en from '~/src/app/i18n/locales/json/en-US.json'
-import { en as $vuetify } from 'vuetify/locale'
+import en from './json/en-US.json'
 
-
-export default defineI18nLocale(locale => ({
-    ...en,
-    $vuetify
-}))
+export default defineI18nLocale(() => en)

@@ -14,12 +14,12 @@
 
             <form @submit.prevent="searchPosts" class="flex w-full lg:w-auto lg:min-w-[22rem] xl:min-w-[26rem] order-1 lg:order-2 shrink-0">
                 <AppInput
-                    aria-label="Search input"
+                    v-model="search"
+                    aria-label="Поиск"
                     type="search"
                     class="rounded-r-none rounded-l-lg flex-grow"
                     :placeholder="$t('search')"
-                    v-model="search"
-                ></AppInput>
+                />
                 <AppButton type="submit" class="rounded-l-none rounded-r-lg">{{ $t('find') }}</AppButton>
             </form>
         </div>
@@ -27,22 +27,14 @@
 </template>
 
 <script setup lang="ts">
+import { categories } from '../shared/consts'
+
 const search = ref('')
 const localePath = useLocalePath()
 
-const categories = [
-    { key: 'programming' },
-    { key: 'design' },
-    { key: 'video/audio' },
-    { key: 'texts' },
-    { key: 'marketing' },
-    { key: 'seo' },
-] as const
-
 function searchPosts() {
-    navigateTo(localePath({ name: 'search-posts', query: { query: search.value } }))
+    const query = search.value.trim()
+    if (!query) return
+    navigateTo(localePath({ name: 'search-posts', query: { query } }))
 }
 </script>
-
-<style scoped>
-</style>
